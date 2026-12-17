@@ -56,7 +56,8 @@ def get(url, accept="application/vnd.github+json"):
 
 
 def latest_asset(repository, name):
-    """The file `name` of the latest release of `repository` (owner/name), or None."""
+    """The file `name` of the latest release of `repository` (owner/name), or None. GitHub
+    answers that a private repository is not found when the token cannot read it."""
     release = get(f"{API}/repos/{repository}/releases/latest")
     if release is None:
         return None
@@ -112,7 +113,10 @@ def main():
     for repository, name in ports:
         data = latest_asset(repository, name)
         if data is None:
-            sys.exit(f"{repository}: its latest release has no {name}")
+            sys.exit(
+                f"{repository}: no {name} in its latest release, or no release at all;"
+                " if the repository is private, PORTS_TOKEN must be able to read it"
+            )
         path = folder / name
         path.write_bytes(data)
         zips.append(path)
