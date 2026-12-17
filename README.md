@@ -18,21 +18,23 @@ Then start PortMaster. The ports of the catalogue are listed with the others, an
 installed port shows under Manage Ports, where Reinstall installs it. If PortMaster says that it
 is unable to find a source for a port, quit it and start it again.
 
-## Making a release
+## Releases
 
-Each release holds the zip of every port and the `ports.json` that lists them. PortMaster always
-reads the `ports.json` of the latest release.
+The workflow `.github/workflows/release.yml` makes the releases, every day and whenever it is
+started from the Actions tab. It downloads the zip of every port of `ports.txt` from the latest
+release of the port's repository. When a zip is new, changed or gone since the catalogue's latest
+release, it publishes a new release, named after the time, with every zip and their `ports.json`
+(`tools/collect_ports.py` and `tools/make_ports_json.py`). Each zip's address in `ports.json`
+names its own release, so a PortMaster that still holds an older list downloads the zip that the
+list describes.
 
-1. Put the zip of every port into a folder `release` (it is not committed). For ffnyz, the zip is
-   `zig-out/portmaster/ffnyz.zip` from
-   `zig build portmaster -Dtarget=aarch64-linux-gnu -Doptimize=ReleaseFast`.
-2. Write the release's `ports.json`, naming the tag that the release will have:
-   ```sh
-   python3 tools/make_ports_json.py --tag 2026-12-18 --output release/ports.json release/*.zip
-   ```
-3. Publish the release with every file of the folder, for example with GitHub's `gh`:
-   ```sh
-   gh release create 2026-12-18 release/*.zip release/ports.json --title 2026-12-18
-   ```
+To add a port, add a line to `ports.txt`: the repository whose releases hold the port's zip, and
+the zip's name. If one of those repositories is private, add to this repository a secret
+`PORTS_TOKEN`, a token that can read its releases.
 
-A new zip has another md5, which PortMaster shows as an update of the installed port.
+GitHub turns off the daily run of a public repository after 60 days without activity; the Actions
+tab turns it on again.
+
+To gather a release by hand, run `python3 tools/collect_ports.py`: it leaves the zips and
+`ports.json` in `release`, and prints the tag to publish them under, for example with
+`gh release create TAG release/* --title TAG`.

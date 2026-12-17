@@ -1,0 +1,34 @@
+# Publishes a release of the catalogue when a port of ports.txt has a new zip: every day, and
+# whenever it is started by hand from the Actions tab.
+name: Release
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Gather the ports
+        id: collect
+        run: python3 tools/collect_ports.py --list ports.txt --output release
+        env:
+          # A secret PORTS_TOKEN, when set, reads the releases of private repositories.
+          GITHUB_TOKEN: ${{ secrets.PORTS_TOKEN || github.token }}
+
+      - name: Publish the release
+        if: steps.collect.outputs.changed == 'true'
+        run: gh release create "$TAG" release/* --title "$TAG" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.collect.outputs.tag }}
