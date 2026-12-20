@@ -19,6 +19,7 @@ Every day, a workflow downloads the zip of each port of `ports.txt` from the lat
 repository, and publishes a new release of the catalogue when one has changed. The Actions tab
 starts it by hand, and turns its schedule back on after GitHub pauses it (60 days without
 activity). If a port's repository is private, add a secret `PORTS_TOKEN` that can read it.
+[PORTING.md](PORTING.md) explains how to package a project and add it.
 
 To release by hand: `python3 tools/collect_ports.py`, then
 `gh release create TAG release/* --title TAG` with the tag that it prints.
