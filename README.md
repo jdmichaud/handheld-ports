@@ -5,6 +5,7 @@ A catalogue of ports for [PortMaster](https://portmaster.games).
 | Port | Game | You need |
 | --- | --- | --- |
 | ffnyz | Def Jam: Fight for NY | your own Xbox disc of the game (USA) |
+| sorz | Streets of Rage | your own ROM of the 1991 Mega Drive cartridge |
 
 ## Install
 

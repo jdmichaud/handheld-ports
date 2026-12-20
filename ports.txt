@@ -4,3 +4,4 @@
 # The workflow .github/workflows/release.yml publishes a release of the catalogue when one of
 # these zips is new, changed or gone.
 jdmichaud/ffnyz ffnyz.zip
+jdmichaud/sorz sorz.zip
