@@ -8,7 +8,8 @@ under a new tag. The workflow .github/workflows/release.yml then publishes the f
 
 A token in GITHUB_TOKEN, when set, is sent to GitHub: it raises GitHub's limit on requests and
 gives access to the releases of private repositories. When the environment has a GITHUB_OUTPUT
-file, as in GitHub Actions, the tool writes `changed` (true or false) and `tag` into it.
+file, as in GitHub Actions, the tool writes `changed` (true or false) and `tag` into it. In GitHub
+Actions, an error also shows on the run's page.
 
 Usage: collect_ports.py [--list ports.txt] [--output release]
 """
@@ -26,6 +27,13 @@ import urllib.request
 import make_ports_json
 
 API = "https://api.github.com"
+
+
+def fail(message):
+    """Stops the tool with `message`, which GitHub Actions shows on the run's page too."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::error::{message}", flush=True)
+    sys.exit(message)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -52,7 +60,7 @@ def get(url, accept="application/vnd.github+json"):
                 return response.read()
         if error.code == 404:
             return None
-        raise
+        fail(f"{url}: GitHub answered {error.code} {error.reason}")
 
 
 def latest_asset(repository, name):
@@ -77,7 +85,7 @@ def read_list(path):
             continue
         fields = line.split()
         if len(fields) != 2 or not fields[1].endswith(".zip"):
-            sys.exit(f"{path}:{number}: expected a repository and a zip: owner/name port.zip")
+            fail(f"{path}:{number}: expected a repository and a zip: owner/name port.zip")
         ports.append((fields[0], fields[1]))
     return ports
 
@@ -113,7 +121,7 @@ def main():
     for repository, name in ports:
         data = latest_asset(repository, name)
         if data is None:
-            sys.exit(
+            fail(
                 f"{repository}: no {name} in its latest release, or no release at all;"
                 " if the repository is private, PORTS_TOKEN must be able to read it"
             )
